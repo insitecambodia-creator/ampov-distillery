@@ -45,25 +45,39 @@ Fenêtre « Avez-vous plus de 18 ans ? » (`src/components/AgeGate.astro`), mém
 
 Le HTML et les images de l'ancien site sont dans `source-content/` (non publié) ; ce dossier peut être supprimé une fois la migration terminée.
 
-## Déploiement (Cloudflare Pages)
+## Déploiement (Cloudflare Workers Builds)
 
-Sortie 100 % statique (`dist/`), pas de PHP ni de base de données.
+Sortie 100 % statique (`dist/`), pas de PHP ni de base de données. Le projet Cloudflare « Workers & Pages → ampov-distillery » est relié à ce dépôt GitHub.
 
-| Réglage Cloudflare Pages | Valeur |
-| --- | --- |
-| Framework preset | Astro |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Production branch | `main` |
-| Variable `NODE_VERSION` | `22.23.4` (Astro 7 exige Node ≥ 22.23.4) |
+| Réglage (Settings → Builds) | Production | Previews Base |
+| --- | --- | --- |
+| Branche | `main` (Production branch) | toutes les autres branches |
+| Build command | `npm run build` | `npm run build` |
+| Commande de déploiement | `npx wrangler deploy` | `npx wrangler preview` |
+| Variables | `PUBLIC_INDEXABLE=true` | aucune (previews en `noindex`) |
 
-`wrangler.jsonc` déclare un Worker « assets seuls » qui sert `dist/` tel quel (le nom `ampov-distillery` doit rester identique à celui du Worker dans Cloudflare). Sans ce fichier, Cloudflare génère à chaque build un adaptateur serveur + KV + Images dont le site n'a pas besoin.
+`wrangler.jsonc` déclare un Worker « assets seuls » qui sert `dist/` tel quel (le nom `ampov-distillery` doit rester identique à celui du Worker dans Cloudflare) ; le bloc `"previews": {}` est requis par `wrangler preview`. Node ≥ 22.23.4 (`.nvmrc`).
 
-Chaque branche non-production reçoit automatiquement une URL de prévisualisation `https://<branche>.<projet>.pages.dev`. `public/_headers` les marque `noindex`.
+**Seule la branche `main` met le site en ligne.** Les autres branches et les PR ne produisent que des previews.
 
-### Mise en ligne : indexation
+### Mise en ligne sur ampov-distillery.com
 
-Par défaut chaque page porte `<meta name="robots" content="noindex, nofollow">` (préproduction). **Au lancement**, définir la variable de build `PUBLIC_INDEXABLE=true` dans Cloudflare (Settings → Variables) et redéployer ; sinon le site restera invisible pour Google.
+La zone DNS est déjà chez Cloudflare ; les enregistrements mail (MX, SPF, DKIM, DMARC, Brevo) et `rum` (page anglaise) ne changent pas.
+
+1. Production branch = `main` et `PUBLIC_INDEXABLE=true` (voir tableau), puis un build de `main` au statut *Ready*.
+2. n8n : le nœud Webhook `ampov-visit-booking` autorise `https://ampov-distillery.com` et `https://www.ampov-distillery.com` (Allowed Origins / CORS).
+3. Noter les anciens enregistrements (retour arrière) : `A ampov-distillery.com → 159.223.85.20` et `CNAME www → woocommerce-1330928-6486187.cloudwaysapps.com`.
+4. Workers & Pages → ampov-distillery → Settings → Domains & Routes → Add → Custom domain : `ampov-distillery.com`, puis `www.ampov-distillery.com` (supprimer d'abord l'ancien `A` / `CNAME` si Cloudflare signale un conflit).
+5. Règle de redirection (Rules → Redirect Rules) : hôte `www.ampov-distillery.com` → `concat("https://ampov-distillery.com", http.request.uri.path)`, 301, en conservant la query string.
+6. Vérifier : accueil, `/savoir-faire/`, `/terroir-canne/`, une ancienne URL WordPress (ex. `/shop/`), l'envoi du formulaire de visite (nouvelle ligne dans le Google Sheet « Ampov Visits »), un e-mail reçu sur `contact@`, et l'absence de `noindex` dans le code source.
+7. Search Console : soumettre `https://ampov-distillery.com/sitemap-index.xml`.
+8. Sauvegarde Cloudways, puis arrêt de l'ancien WordPress après environ une semaine.
+
+**Retour arrière :** retirer les deux domaines personnalisés dans Cloudflare et recréer les deux enregistrements de l'étape 3.
+
+### Indexation
+
+Chaque page porte `<meta name="robots" content="noindex, nofollow">` tant que `PUBLIC_INDEXABLE` n'est pas `true` au moment du build. `public/_headers` marque aussi les prévisualisations `pages.dev` en `noindex`.
 
 ## E-commerce (plus tard)
 
