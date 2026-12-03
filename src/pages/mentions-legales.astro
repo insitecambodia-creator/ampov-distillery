@@ -32,9 +32,10 @@ import { site } from '../data/site';
       <p>Conformément au Règlement général sur la protection des données (RGPD) applicable aux visiteurs de l’Union européenne, vous disposez d’un droit d’accès, de rectification, d’opposition et de suppression des données vous concernant. Pour exercer ces droits, vous pouvez nous contacter à l’adresse suivante : <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
       <p>Aucune donnée personnelle n’est vendue ou transmise à des tiers sans votre consentement explicite.</p>
 
-      {/* À METTRE À JOUR si un outil de mesure d'audience est ajouté (l'ancien site utilisait Google Analytics). */}
-      <h2>5. Cookies et stockage local</h2>
-      <p>Ce site n’utilise aucun cookie de mesure d’audience ni de publicité. Votre navigateur conserve uniquement une information locale indiquant que vous avez confirmé être majeur, afin de ne pas vous reposer la question à chaque visite.</p>
+      <h2 id="cookies">5. Cookies et mesure d’audience</h2>
+      <p>Ce site utilise Google Analytics 4 (Google LLC) pour mesurer son audience : pages consultées, provenance des visites. Cet outil n’est activé <strong>qu’avec votre consentement</strong>, via le bandeau affiché lors de votre première visite. Vous pouvez le refuser, et revenir sur votre choix à tout moment grâce au lien « Gérer les cookies » en bas de chaque page.</p>
+      <p>Si vous acceptez, Google Analytics dépose les cookies <code>_ga</code> et <code>_ga_…</code> (durée maximale : 13 mois). Les fonctionnalités publicitaires de Google ne sont pas activées. Pour en savoir plus : <a href="https://policies.google.com/privacy" rel="noopener">politique de confidentialité de Google</a>.</p>
+      <p>Votre navigateur conserve par ailleurs deux informations locales : le fait que vous avez confirmé être majeur, afin de ne pas vous reposer la question à chaque visite, et votre choix concernant les cookies.</p>
 
       <h2>6. Vente en ligne — avertissement</h2>
       <p>La vente de produits spiritueux via ce site est exclusivement réservée aux résidents du Royaume du Cambodge, dans le respect de la législation locale en vigueur concernant la vente et la distribution de boissons alcoolisées.</p>

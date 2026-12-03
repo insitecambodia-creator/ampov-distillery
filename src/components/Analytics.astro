@@ -1,0 +1,87 @@
+---
+// Mesure d'audience Google Analytics 4, chargée UNIQUEMENT après le consentement du visiteur
+// (bandeau ci-dessous) et seulement sur le build de production (PUBLIC_INDEXABLE=true) :
+// ni les previews ni le développement ne polluent les statistiques. Texte légal : mentions-legales, § 5.
+const id = import.meta.env.PUBLIC_GA_ID || 'G-S9E2GDFXVV';
+const enabled = import.meta.env.PUBLIC_INDEXABLE === 'true' && Boolean(id);
+---
+{enabled && (
+  <>
+    <aside class="consent" id="consent" data-ga={id} aria-label="Cookies et mesure d’audience" hidden>
+      <p>Nous utilisons Google Analytics pour mesurer l’audience du site, uniquement si vous l’acceptez. <a href="/mentions-legales/#cookies">En savoir plus</a></p>
+      <p class="actions">
+        <button type="button" class="btn" data-consent="granted">Accepter</button>
+        <button type="button" class="btn ghost" data-consent="denied">Refuser</button>
+      </p>
+    </aside>
+    <script>
+      const box = document.getElementById('consent');
+      if (box) {
+        const KEY = 'ampov-consent';
+        const GA = box.dataset.ga as string;
+        const w = window as any;
+        const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+        const write = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* stockage indisponible */ } };
+        let loaded = false;
+
+        function gtag(..._args: unknown[]) { w.dataLayer.push(arguments); }
+
+        function load() {
+          w[`ga-disable-${GA}`] = false;
+          if (loaded) return;
+          loaded = true;
+          w.dataLayer = w.dataLayer || [];
+          // Pas de publicité : seul le stockage de mesure d'audience est accordé.
+          gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+          gtag('js', new Date());
+          gtag('config', GA, { cookie_expires: 34128000, allow_google_signals: false, allow_ad_personalization_signals: false }); // 13 mois
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = `https://www.googletagmanager.com/gtag/js?id=${GA}`;
+          document.head.append(s);
+        }
+
+        function revoke() {
+          w[`ga-disable-${GA}`] = true;
+          const host = location.hostname.replace(/^www\./, '');
+          for (const c of document.cookie.split(';')) {
+            const name = c.split('=')[0].trim();
+            if (name !== '_ga' && !name.startsWith('_ga_')) continue;
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.${host}`;
+          }
+        }
+
+        const choice = read();
+        if (choice === 'granted') load();
+        else if (choice !== 'denied') box.hidden = false;
+
+        box.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+          b.addEventListener('click', () => {
+            const v = b.dataset.consent as string;
+            write(v);
+            box.hidden = true;
+            if (v === 'granted') load(); else revoke();
+          })
+        );
+
+        // Lien « Gérer les cookies » du pied de page : permet de changer d'avis à tout moment.
+        document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((b) => {
+          b.hidden = false;
+          b.addEventListener('click', () => { box.hidden = false; });
+        });
+      }
+    </script>
+  </>
+)}
+<style>
+  .consent {
+    position: fixed; z-index: 50; left: 1rem; right: 1rem; bottom: 1rem; max-width: 46rem; margin-inline: auto;
+    background: var(--bg-alt); color: var(--text); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(59, 56, 52, .18);
+    padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between;
+  }
+  .consent[hidden] { display: none; }
+  .consent p { margin: 0; flex: 1 1 18rem; }
+  .consent .actions { flex: 0 0 auto; display: flex; gap: .6rem; }
+  .consent a { color: var(--accent); }
+</style>
