@@ -37,13 +37,17 @@ const others = (await getCollection('gamme'))
   .sort((a, b) => Number(b.data.range === 'collection') - Number(a.data.range === 'collection') || a.data.order - b.data.order)
   .slice(0, 3);
 
-const jsonLd = {
+// Données structurées « Product » : Google les exige avec un prix (`offers`), un avis ou une note.
+// Tant que la boutique n'est pas ouverte (pas de `priceEur` dans le contenu), on n'en publie pas
+// plutôt que d'inventer un prix ; elles apparaissent dès qu'un rhum reçoit son `priceEur`.
+const jsonLd = data.priceEur != null ? {
   '@context': 'https://schema.org', '@type': 'Product', name: data.name, brand: { '@type': 'Brand', name: 'Ampov' },
   ...(data.summary && { description: data.summary }), ...(data.sku && { sku: data.sku }),
-};
+  offers: { '@type': 'Offer', price: data.priceEur, priceCurrency: 'EUR', url: new URL(Astro.url.pathname, Astro.site).href },
+} : null;
 ---
 <Base title={data.name} description={data.summary ?? `${data.name} — ${rangeLabel}, Ampov Distillery.`}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  {jsonLd && <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   <section class="section">
     <div class="wrap split top">
       {hasImage && <div class="visual"><Pic path={data.image!} alt={data.name} loading="eager" widths={[400, 700]} sizes="(min-width: 50rem) 28rem, 100vw" /></div>}
