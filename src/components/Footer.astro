@@ -28,6 +28,7 @@ const year = new Date().getFullYear();
   <div class="wrap legal">
     <p><strong>{site.healthWarning}</strong></p>
     <p class="muted">© {year} {site.legalName}</p>
+    <p class="muted"><button type="button" class="linklike" data-consent-open hidden>Gérer les cookies</button></p>
   </div>
 </footer>
 <style>
@@ -43,4 +44,6 @@ const year = new Date().getFullYear();
   .social { display: flex; gap: 1.25rem; margin: .75rem 0 0; }
   .legal { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
   .legal p { margin: 0 0 .35rem; }
+  .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
+  .linklike:hover { color: var(--accent); }
 </style>
