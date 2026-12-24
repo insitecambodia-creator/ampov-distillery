@@ -30,6 +30,10 @@
 /my-account/ / 301
 /my-account / 301
 
+# Page de visite supprimée : on renvoie vers la page Contact
+/contact/visiter-la-distillerie/ /contact/ 301
+/contact/visiter-la-distillerie /contact/ 301
+
 # Page de démonstration WordPress
 /sample-page/ / 301
 /sample-page / 301

@@ -31,11 +31,7 @@ Les pages cherchent chaque image par son chemin dans `src/assets/` (ex. `home/ho
 
 ### URLs conservées
 
-Les URLs WordPress sont reprises à l'identique (`/savoir-faire/`, `/terroir-canne/`, `/nos-creations/`, `/gamme/<slug>/`, `/ou-nous-trouver/`, `/actualites/`, `/actualites/dans-la-presse/`, `/contact/visiter-la-distillerie/`, `/mentions-legales/`…), donc pas de redirections à prévoir pour ces pages. Restent à fournir : le HTML des 9 fiches `/gamme/…` (texte), des 4 articles `/actualite/…` et de `/contact/`.
-
-### Formulaire de visite
-
-Le formulaire envoie ses champs en JSON au webhook n8n de production (`ampov-visit-booking`), qui ajoute une ligne au Google Sheet « Ampov Visits » — c'est le même webhook et les mêmes noms de champs que la page `rum.ampov-distillery.com` (`full_name`, `nationality`, `email`, `phone`, `visit_date`, `time_slot`, `guests`, `has_children`, `children_count`, `transport`, `notes`, `submitted_at`). Dans n8n, le nœud Webhook doit autoriser l'origine `https://ampov-distillery.com` (option « Allowed Origins (CORS) »). Pour utiliser un autre webhook (test), définir `PUBLIC_FORM_ENDPOINT`.
+Les URLs WordPress sont reprises à l'identique (`/savoir-faire/`, `/terroir-canne/`, `/nos-creations/`, `/gamme/<slug>/`, `/ou-nous-trouver/`, `/actualites/`, `/actualites/dans-la-presse/`, `/mentions-legales/`…), donc pas de redirections à prévoir pour ces pages. Restent à fournir : le HTML des 9 fiches `/gamme/…` (texte), des 4 articles `/actualite/…` et de `/contact/`.
 
 ### Contrôle d'âge
 
@@ -65,13 +61,12 @@ Sortie 100 % statique (`dist/`), pas de PHP ni de base de données. Le projet Cl
 La zone DNS est déjà chez Cloudflare ; les enregistrements mail (MX, SPF, DKIM, DMARC, Brevo) et `rum` (page anglaise) ne changent pas.
 
 1. Production branch = `main` et `PUBLIC_INDEXABLE=true` (voir tableau), puis un build de `main` au statut *Ready*.
-2. n8n : le nœud Webhook `ampov-visit-booking` autorise `https://ampov-distillery.com` et `https://www.ampov-distillery.com` (Allowed Origins / CORS).
-3. Noter les anciens enregistrements (retour arrière) : `A ampov-distillery.com → 159.223.85.20` et `CNAME www → woocommerce-1330928-6486187.cloudwaysapps.com`.
-4. Workers & Pages → ampov-distillery → Settings → Domains & Routes → Add → Custom domain : `ampov-distillery.com`, puis `www.ampov-distillery.com` (supprimer d'abord l'ancien `A` / `CNAME` si Cloudflare signale un conflit).
-5. Règle de redirection (Rules → Redirect Rules) : hôte `www.ampov-distillery.com` → `concat("https://ampov-distillery.com", http.request.uri.path)`, 301, en conservant la query string.
-6. Vérifier : accueil, `/savoir-faire/`, `/terroir-canne/`, une ancienne URL WordPress (ex. `/shop/`), l'envoi du formulaire de visite (nouvelle ligne dans le Google Sheet « Ampov Visits »), un e-mail reçu sur `contact@`, et l'absence de `noindex` dans le code source.
-7. Search Console : soumettre `https://ampov-distillery.com/sitemap-index.xml`.
-8. Sauvegarde Cloudways, puis arrêt de l'ancien WordPress après environ une semaine.
+2. Noter les anciens enregistrements (retour arrière) : `A ampov-distillery.com → 159.223.85.20` et `CNAME www → woocommerce-1330928-6486187.cloudwaysapps.com`.
+3. Workers & Pages → ampov-distillery → Settings → Domains & Routes → Add → Custom domain : `ampov-distillery.com`, puis `www.ampov-distillery.com` (supprimer d'abord l'ancien `A` / `CNAME` si Cloudflare signale un conflit).
+4. Règle de redirection (Rules → Redirect Rules) : hôte `www.ampov-distillery.com` → `concat("https://ampov-distillery.com", http.request.uri.path)`, 301, en conservant la query string.
+5. Vérifier : accueil, `/savoir-faire/`, `/terroir-canne/`, une ancienne URL WordPress (ex. `/shop/`), un e-mail reçu sur `contact@`, et l'absence de `noindex` dans le code source.
+6. Search Console : soumettre `https://ampov-distillery.com/sitemap-index.xml`.
+7. Sauvegarde Cloudways, puis arrêt de l'ancien WordPress après environ une semaine.
 
 **Retour arrière :** retirer les deux domaines personnalisés dans Cloudflare et recréer les deux enregistrements de l'étape 3.
 
