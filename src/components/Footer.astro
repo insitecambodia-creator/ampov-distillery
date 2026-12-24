@@ -3,12 +3,6 @@ import { footerNav, site } from '../data/site';
 const { social, address } = site;
 const year = new Date().getFullYear();
 ---
-<section class="visit">
-  <div class="wrap">
-    <h2>Venez visiter la distillerie lors de votre prochain séjour à Phnom Penh</h2>
-    <p><a class="btn on-dark" href="/contact/visiter-la-distillerie/">Cliquez ici</a></p>
-  </div>
-</section>
 <footer class="ftr">
   <div class="wrap cols">
     <div>
@@ -32,10 +26,7 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 <style>
-  .visit { background: #011a09; padding-block: 3rem; text-align: center; }
-  .visit h2 { color: #e6c971; font-size: calc(clamp(1.4rem, 3vw, 2rem) - 2px); max-width: 40rem; margin-inline: auto; }
-  .visit p:has(> .btn) { justify-content: center; margin: 0; }
-  .ftr { background: var(--bg-alt); padding-block: 2.5rem 1.5rem; font-size: .95rem; }
+  .ftr { background: var(--bg-alt); border-top: 1px solid var(--line); padding-block: 2.5rem 1.5rem; font-size: .95rem; }
   .cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
   .name { font: 600 1.15rem var(--display); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 .5rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }

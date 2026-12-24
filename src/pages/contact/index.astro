@@ -4,18 +4,17 @@ import PageHero from '../../components/PageHero.astro';
 import { site } from '../../data/site';
 const { address, social } = site;
 ---
-<Base title="Contact" description="Contactez la Distillerie Ampov à Phnom Penh : e-mail, adresse, visites.">
+<Base title="Contact" description="Contactez la Distillerie Ampov à Phnom Penh : e-mail, adresse.">
   <PageHero title="Contact" image="heroes/contact.webp" position="center 30%" />
   <section class="section">
     <div class="wrap prose">
-      <p>Une question, une demande de distribution ou d’importation, une visite ? Écrivez-nous.</p>
+      <p>Une question, une demande de distribution ou d’importation ? Écrivez-nous.</p>
       <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
       <address>
         <strong>{site.legalName}</strong><br />
         {address.street}, {address.city} {address.postalCode}<br />
         {address.country}
       </address>
-      <p><a class="btn" href="/contact/visiter-la-distillerie/">Visiter la distillerie</a></p>
       <p>
         <a href={social.facebook} rel="noopener">Facebook</a> ·
         <a href={social.instagram} rel="noopener">Instagram</a> ·

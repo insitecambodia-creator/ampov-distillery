@@ -13,8 +13,6 @@ export const site = {
     city: 'Phnom Penh',
     postalCode: '12353',
     country: 'Cambodge',
-    // Adresse de visite de la distillerie
-    visit: 'National Road #2, Phum Tuol Roka, Chak Angrae Kraom, Mean Chey, Phnom Penh, Cambodge',
   },
   social: {
     facebook: 'https://www.facebook.com/profile.php?id=100087745172186',
@@ -37,6 +35,5 @@ export const footerNav = [
   { href: '/actualites/', label: 'Actualités' },
   { href: '/ou-nous-trouver/', label: 'Où nous trouver' },
   { href: '/actualites/dans-la-presse/', label: 'Dans la presse' },
-  { href: '/contact/visiter-la-distillerie/', label: 'Visiter la distillerie' },
   { href: '/mentions-legales/', label: 'Mentions légales' },
 ];
